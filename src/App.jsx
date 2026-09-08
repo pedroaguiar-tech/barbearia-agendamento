@@ -438,7 +438,7 @@ function App() {
     return `${dia}/${mes}/${ano}`
   }
 
-  // 🟢 REGRA DAS JANELAS DE DIAS
+  // 🟢 REGRA DAS JANELAS DE DIAS AJUSTADA
   function verificarDiaBloqueado(dataString) {
     if (!dataString) return false;
     
@@ -450,33 +450,53 @@ function App() {
     
     if (dataAlvo < hojeZerado) return true;
     
-    const diferencaDias = (dataAlvo - hojeZerado) / (1000 * 60 * 60 * 24);
-    if (diferencaDias > 6) return true;
-
-    const diaSemanaHoje = hoje.getDay();
-    const horaHoje = hoje.getHours();
-    const diaSemanaAlvo = dataAlvo.getDay();
-
-    let janelaAberta = 0; // 1 = Segunda a Quarta | 2 = Quinta a Domingo
+    // Descobrir a "última quarta-feira às 21:00" ou "último domingo às 21:00" que abriu a janela atual.
+    // Vamos calcular o marco de liberação mais recente com base no momento atual.
+    const agora = new Date();
     
-    if (
-      (diaSemanaHoje === 0 && horaHoje >= 21) || 
-      (diaSemanaHoje === 1) ||                   
-      (diaSemanaHoje === 2) ||                   
-      (diaSemanaHoje === 3 && horaHoje < 21)     
-    ) {
-      janelaAberta = 1;
-    } else {
-      janelaAberta = 2; 
+    // Vamos encontrar a abertura anterior mais recente (seja Domingo 21h ou Quarta 21h)
+    let ultimaAbertura = new Date(agora);
+    ultimaAbertura.setHours(21, 0, 0, 0);
+
+    // Retrocede até achar o domingo ou quarta mais recente que já aconteceu
+    while (true) {
+      const diaSemana = ultimaAbertura.getDay(); // 0 = Dom, 3 = Qua
+      const jaPassou = agora >= ultimaAbertura;
+      
+      if ((diaSemana === 0 || diaSemana === 3) && jaPassou) {
+        break;
+      }
+      ultimaAbertura.setTime(ultimaAbertura.getTime() - (12 * 60 * 60 * 1000)); // retrocede 12h por vez
     }
 
-    const alvoEhJanela1 = (diaSemanaAlvo === 1 || diaSemanaAlvo === 2 || diaSemanaAlvo === 3);
-    const alvoEhJanela2 = (diaSemanaAlvo === 4 || diaSemanaAlvo === 5 || diaSemanaAlvo === 6 || diaSemanaAlvo === 0);
+    // A partir da ultimaAbertura, determinamos qual bloco de dias está liberado
+    const diaSemanaAbertura = ultimaAbertura.getDay();
+    
+    let inicioLiberado = new Date(ultimaAbertura);
+    let fimLiberado = new Date(ultimaAbertura);
 
-    if (janelaAberta === 1 && !alvoEhJanela1) return true; 
-    if (janelaAberta === 2 && !alvoEhJanela2) return true; 
+    if (diaSemanaAbertura === 0) {
+      // Abriu domingo 21h -> libera Segunda (1), Terça (2), Quarta (3) da mesma semana
+      inicioLiberado.setDate(inicioLiberado.getDate() + 1); // Segunda
+      fimLiberado.setDate(fimLiberado.getDate() + 3);     // Quarta
+    } else {
+      // Abriu quarta 21h -> libera Quinta (4), Sexta (5), Sábado (6), Domingo (0) e Segunda/Terça se couber... 
+      // Resumo da regra pedida: Quarta 21h libera quinta, sexta, sábado e domingo.
+      inicioLiberado.setDate(inicioLiberado.getDate() + 1); // Quinta
+      fimLiberado.setDate(fimLiberado.getDate() + 4);     // Domingo
+    }
 
-    return false; 
+    // Zerar horas para comparar apenas as datas
+    const inicioZ = new Date(inicioLiberado.getFullYear(), inicioLiberado.getMonth(), inicioLiberado.getDate());
+    const fimZ = new Date(fimLiberado.getFullYear(), fimLiberado.getMonth(), fimLiberado.getDate());
+    const alvoZ = new Date(dataAlvo.getFullYear(), dataAlvo.getMonth(), dataAlvo.getDate());
+
+    // Se a data alvo estiver dentro do período liberado, não está bloqueada (retorna false). Caso contrário, bloqueia (retorna true).
+    if (alvoZ >= inicioZ && alvoZ <= fimZ) {
+      return false;
+    }
+
+    return true; 
   }
 
   function checarHorarioOcupado(horario) {
