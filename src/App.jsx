@@ -240,7 +240,9 @@ function App() {
   // 🛡️ TRAVA EM TEMPO REAL PARA EVITAR CONCORRÊNCIA E AGENDAMENTOS DUPLOS
   async function finalizarAgendamento(e) {
     e.preventDefault()
-    if (nomeCliente.trim() === '' || telefoneCliente.trim() === '') return alert('Por favor, preencha o seu nome e telefone.')
+    if (nomeCliente.trim() === '' || telefoneCliente.trim() === '') {
+      return alert('Por favor, preencha o seu nome e telefone.')
+    }
     
     setCarregandoAgendamento(true) // Desativa o botão temporariamente
 
@@ -260,15 +262,15 @@ function App() {
 
       if (jaExisteAgendamentoValido) {
         setCarregandoAgendamento(false)
-        alert('⚠️ Ops! Esse horário acabou de ser agendado por outro cliente. Por favor, escolha outro horário.')
+        alert('⚠️ Ops! Esse horário acabou de ser agendado por outro cliente. Escolha outro horário.')
         setPasso(3) // Manda o usuário voltar para escolher outro horário
         return // Para a execução do código aqui
       }
 
       // Se passou na checagem, salva o agendamento!
-      await addDoc(collection(db, 'agendamentos'), {
-        cliente: nomeCliente,
-        telefone: telefoneCliente,
+      const docRef = await addDoc(collection(db, 'agendamentos'), {
+        cliente: nomeCliente.trim(),
+        telefone: telefoneCliente.trim(),
         barbeiro: barbeiroSelecionado,
         data: dataSelecionada,
         horario: horarioSelecionado,
@@ -278,12 +280,19 @@ function App() {
         sinal: 'R$ 10,00',
         criadoEm: Date.now()
       })
-      setCarregandoAgendamento(false)
-      setPasso(5)
+
+      // Garante que o Firebase salvou e retornou um ID antes de avançar
+      if (docRef.id) {
+        setCarregandoAgendamento(false)
+        setPasso(5)
+      } else {
+        throw new Error('Não foi possível gerar a confirmação no banco.')
+      }
+
     } catch (error) {
       setCarregandoAgendamento(false)
-      console.error(error)
-      alert("Ocorreu um erro ao agendar. Tente novamente!")
+      console.error("Erro ao salvar no Firebase:", error)
+      alert(`⚠️ Não foi possível salvar seu agendamento no sistema.\n\nMotivo: ${error.message}\n\nPor favor, tente novamente ou entre em contato pelo WhatsApp.`)
     }
   }
 
