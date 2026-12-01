@@ -24,7 +24,6 @@ const SERVICOS_PADRAO = [
   { id: 1, nome: 'Corte', preco: 45, duracao: '1h', imagem: '/corte.jpeg' },
   { id: 2, nome: 'Barba desenhada', preco: 35, duracao: '1h', imagem: '/barba-corte.jpeg' },
   { id: 3, nome: 'Barba raspada', preco: 25, duracao: '1h', imagem: '' },
-  { id: 4, nome: 'Barba Lisa', preco: 20, duracao: '1h', imagem: '' },
   { id: 5, nome: 'Sobrancelha', preco: 15, duracao: '1h', imagem: '' },
   { id: 6, nome: 'Pezinho', preco: 15, duracao: '1h', imagem: '' },
   { id: 7, nome: 'Penteado', preco: 35, duracao: '1h', imagem: '' },
