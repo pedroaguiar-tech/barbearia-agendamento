@@ -17,21 +17,23 @@ import {
 // 🎄 CHAVE DO TEMA DE NATAL (Mude para false em Janeiro para voltar ao visual normal)
 const MODO_NATAL = true
 
-// 🔄 VERSÃO DA TABELA OFICIAL (Garante que os novos preços sobrescrevam a tabela antiga salva no banco)
-const VERSAO_TABELA_PRECOS = 2
+// 🔄 VERSÃO DA TABELA OFICIAL (Garante que o Nevou e os preços atualizados entrem no banco)
+const VERSAO_TABELA_PRECOS = 4
 
 const SERVICOS_PADRAO = [
-  { id: 1, nome: 'Corte', preco: 45, duracao: '1h', imagem: '/corte.jpeg', promo: true },
+  { id: 1, nome: 'Corte', preco: 45, duracao: '1h', imagem: '/corte.jpeg' },
   { id: 2, nome: 'Barba desenhada', preco: 35, duracao: '1h', imagem: '/barba-corte.jpeg' },
   { id: 3, nome: 'Barba raspada', preco: 25, duracao: '1h', imagem: '' },
-  { id: 4, nome: 'Sobrancelha', preco: 15, duracao: '1h', imagem: '' },
-  { id: 5, nome: 'Pezinho', preco: 15, duracao: '1h', imagem: '' },
-  { id: 6, nome: 'Penteado', preco: 35, duracao: '1h', imagem: '' },
-  { id: 7, nome: 'Progressiva', preco: 90, duracao: '1h', imagem: '' },
-  { id: 8, nome: 'Botox', preco: 80, duracao: '1h', imagem: '' },
-  { id: 9, nome: 'Relaxamento', preco: 45, duracao: '1h', imagem: '' },
-  { id: 10, nome: 'Hidratação', preco: 35, duracao: '1h', imagem: '' },
-  { id: 11, nome: 'Luzes', preco: 75, duracao: '1h', imagem: '/luzes.jpeg' },
+  { id: 4, nome: 'Barba Lisa', preco: 20, duracao: '1h', imagem: '' },
+  { id: 5, nome: 'Sobrancelha', preco: 15, duracao: '1h', imagem: '' },
+  { id: 6, nome: 'Pezinho', preco: 15, duracao: '1h', imagem: '' },
+  { id: 7, nome: 'Penteado', preco: 35, duracao: '1h', imagem: '' },
+  { id: 8, nome: 'Progressiva', preco: 90, duracao: '1h', imagem: '' },
+  { id: 9, nome: 'Botox', preco: 80, duracao: '1h', imagem: '' },
+  { id: 10, nome: 'Nevou', preco: 70, duracao: '1h', imagem: '' },
+  { id: 11, nome: 'Relaxamento', preco: 45, duracao: '1h', imagem: '' },
+  { id: 12, nome: 'Hidratação', preco: 35, duracao: '1h', imagem: '' },
+  { id: 13, nome: 'Luzes', preco: 75, duracao: '1h', imagem: '/luzes.jpeg' },
 ]
 
 const GALERIA_PADRAO = [
@@ -166,11 +168,18 @@ function App() {
     const cfg = configBarbeiros[b] || {}
     const cfgBrendon = configBarbeiros['Brendon'] || {}
 
-    const servicosAtuais = cfg.versaoTabela === VERSAO_TABELA_PRECOS && Array.isArray(cfg.servicos)
+    const tabelaAtualizada = cfg.versaoTabela === VERSAO_TABELA_PRECOS
+    const brendonAtualizado = cfgBrendon.versaoTabela === VERSAO_TABELA_PRECOS
+
+    const servicosAtuais = tabelaAtualizada && Array.isArray(cfg.servicos)
       ? cfg.servicos
-      : (cfgBrendon.versaoTabela === VERSAO_TABELA_PRECOS && Array.isArray(cfgBrendon.servicos)
+      : (brendonAtualizado && Array.isArray(cfgBrendon.servicos)
           ? cfgBrendon.servicos
           : SERVICOS_PADRAO)
+
+    const promoAtual = tabelaAtualizada
+      ? (cfg.promoAtiva ?? false)
+      : (brendonAtualizado ? (cfgBrendon.promoAtiva ?? false) : false)
 
     return {
       folgas: cfg.folgas ?? (b === 'Brendon' ? [0, 1] : []),
@@ -178,7 +187,7 @@ function App() {
       versaoTabela: VERSAO_TABELA_PRECOS,
       galeria: cfg.galeria ?? cfgBrendon.galeria ?? GALERIA_PADRAO,
       horariosSemana: cfg.horariosSemana ?? HORARIOS_SEMANA_PADRAO[b] ?? HORARIOS_SEMANA_PADRAO.Brendon,
-      promoAtiva: cfg.promoAtiva ?? cfgBrendon.promoAtiva ?? true,
+      promoAtiva: promoAtual,
       precoPromoCorte: cfg.precoPromoCorte ?? cfgBrendon.precoPromoCorte ?? 40,
       liberarMesTodo: cfg.liberarMesTodo ?? cfgBrendon.liberarMesTodo ?? false,
     }
@@ -689,19 +698,90 @@ function App() {
 
   return (
     <>
+      {/* 🔒 BOTÃO DISCRETO DE ACESSO AO PAINEL NO CANTO SUPERIOR ESQUERDO */}
+      {passo !== 6 && (
+        <button
+          type="button"
+          className="btn-acesso-painel-topo"
+          onClick={() => setPasso(6)}
+          title="Acesso Interno do Barbeiro"
+        >
+          🔒 Painel
+        </button>
+      )}
+
       {MODO_NATAL && (
-        <div className="flocos-neve" aria-hidden="true">
-          <span className="floco">❄</span>
-          <span className="floco">❅</span>
-          <span className="floco">❆</span>
-          <span className="floco">❄</span>
-          <span className="floco">❅</span>
-          <span className="floco">❆</span>
-          <span className="floco">❄</span>
-          <span className="floco">❅</span>
-          <span className="floco">❆</span>
-          <span className="floco">❄</span>
-        </div>
+        <>
+          {/* 🎅 PAPAI NOEL SOBREVOANDO COM O TRENÓ */}
+          <div className="ceu-treno-natal" aria-hidden="true">
+            <div className="treno-voador">
+              <svg viewBox="0 0 320 75" className="svg-treno-natal" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Rastro mágico dourado */}
+                <path d="M185 46 Q245 38 315 50" stroke="rgba(236, 204, 104, 0.45)" strokeWidth="2" strokeDasharray="3 5" />
+                <circle cx="215" cy="40" r="1.8" fill="#eccc68" opacity="0.85" />
+                <circle cx="242" cy="46" r="1.4" fill="#ffffff" opacity="0.8" />
+                <circle cx="270" cy="41" r="1.8" fill="#eccc68" opacity="0.7" />
+                <circle cx="295" cy="48" r="1.2" fill="#ffffff" opacity="0.6" />
+
+                {/* Rédeas */}
+                <path d="M52 36 Q88 42 126 39" stroke="rgba(236, 204, 104, 0.7)" strokeWidth="1.2" />
+
+                {/* Rena 1 (Frente - Rudolph) */}
+                <g transform="translate(22, 22)">
+                  <ellipse cx="22" cy="18" rx="10" ry="5.5" fill="#d6a36c" />
+                  <circle cx="11" cy="11" r="4.5" fill="#d6a36c" />
+                  {/* Chifres */}
+                  <path d="M12 7 L14 1 M14 4 L17 2 M10 7 L8 2" stroke="#f7e3c3" strokeWidth="1.3" strokeLinecap="round" />
+                  {/* Nariz vermelho brilhante do Rudolph */}
+                  <circle cx="6.5" cy="11.5" r="2.2" fill="#ff3b30" />
+                  {/* Pernas correndo no ar */}
+                  <path d="M15 22 L10 29 M19 22 L17 30 M28 22 L33 29 M30 21 L36 26" stroke="#d6a36c" strokeWidth="1.8" strokeLinecap="round" />
+                </g>
+
+                {/* Rena 2 (Atrás) */}
+                <g transform="translate(64, 25)">
+                  <ellipse cx="22" cy="18" rx="10" ry="5.5" fill="#c48f56" />
+                  <circle cx="11" cy="11" r="4.5" fill="#c48f56" />
+                  <path d="M12 7 L14 1 M14 4 L17 2 M10 7 L8 2" stroke="#f7e3c3" strokeWidth="1.3" strokeLinecap="round" />
+                  <path d="M15 22 L10 29 M19 22 L17 30 M28 22 L33 29 M30 21 L36 26" stroke="#c48f56" strokeWidth="1.8" strokeLinecap="round" />
+                </g>
+
+                {/* Trenó + Papai Noel */}
+                <g transform="translate(115, 16)">
+                  {/* Saco de presentes */}
+                  <circle cx="52" cy="24" r="9" fill="#8b4513" />
+                  {/* Papai Noel */}
+                  <circle cx="36" cy="22" r="8" fill="#d62828" />
+                  <circle cx="35" cy="12" r="5" fill="#ffe0bd" />
+                  {/* Barba branca */}
+                  <path d="M30 13 Q35 20 40 13" fill="#ffffff" />
+                  {/* Gorro */}
+                  <path d="M30 9 L36 2 L42 9 Z" fill="#d62828" />
+                  <circle cx="42" cy="4" r="2" fill="#ffffff" />
+                  {/* Corpo do Trenó */}
+                  <path d="M12 24 C16 36, 56 36, 62 22 L66 22 C63 39, 14 40, 8 24 Z" fill="#b91c1c" stroke="#eccc68" strokeWidth="1.2" />
+                  {/* Patins dourados do trenó */}
+                  <path d="M6 42 Q2 38 6 35 M6 42 L64 42 Q70 42 71 37" stroke="#eccc68" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M20 36 L20 42 M50 36 L50 42" stroke="#eccc68" strokeWidth="1.8" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          {/* ❄️ FLOCOS DE NEVE */}
+          <div className="flocos-neve" aria-hidden="true">
+            <span className="floco">❄</span>
+            <span className="floco">❅</span>
+            <span className="floco">❆</span>
+            <span className="floco">❄</span>
+            <span className="floco">❅</span>
+            <span className="floco">❆</span>
+            <span className="floco">❄</span>
+            <span className="floco">❅</span>
+            <span className="floco">❆</span>
+            <span className="floco">❄</span>
+          </div>
+        </>
       )}
 
       <div className="container" style={{ paddingBottom: passo === 1 && carrinho.length > 0 ? '100px' : '20px' }}>
@@ -1108,7 +1188,7 @@ function App() {
                   {/* Controle da Promoção de Terça e Quarta */}
                   <div style={{ backgroundColor: '#222', padding: '8px 10px', borderRadius: '6px', marginBottom: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '11px', color: '#eccc68' }}>
-                      🔥 <strong>Promo Ter/Qua:</strong> {configPainelAtiva.promoAtiva ? `R$ ${configPainelAtiva.precoPromoCorte},00` : 'Desativada'}
+                      🔥 <strong>Promo Ter/Qua:</strong> {configPainelAtiva.promoAtiva ? `R$ ${configPainelAtiva.precoPromoCorte},00` : 'Desativada (Volta em Jan)'}
                     </span>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       {configPainelAtiva.promoAtiva && (
