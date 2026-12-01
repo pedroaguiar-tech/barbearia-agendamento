@@ -166,10 +166,10 @@ body.modo-natal::before {
   }
 }
 
-/* CONTAINER PRINCIPAL RESPONSIVO */
+/* CONTAINER PRINCIPAL RESPONSIVO (z-index: auto permite que a logo mescle sem o fundo preto) */
 .container {
   position: relative;
-  z-index: 2;
+  z-index: auto;
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
@@ -213,7 +213,7 @@ body.modo-natal h3 {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
-/* 💈 LOGO OFICIAL CONFIGURADO */
+/* 💈 LOGO OFICIAL CONFIGURADO SEM O QUADRO PRETO */
 .barber-header {
   margin-bottom: 30px;
   text-align: center;
@@ -226,11 +226,12 @@ body.modo-natal h3 {
 
 .gorro-natal-logo {
   position: absolute;
-  top: -16px;
-  left: -14px;
-  font-size: 34px;
+  top: 14px;
+  left: 16px;
+  z-index: 2;
+  font-size: 32px;
   transform: rotate(-18deg);
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
   pointer-events: none;
 }
 
@@ -250,10 +251,12 @@ body.modo-natal h3 {
 
 .logo-oficial {
   width: 100%;
-  max-width: 220px;
+  max-width: 235px;
   height: auto;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  border-radius: 0;
+  box-shadow: none;
+  mix-blend-mode: lighten;
+  filter: contrast(1.45) brightness(1.05);
 }
 
 .divisor-linha {
