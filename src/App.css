@@ -23,6 +23,35 @@ body {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
+/* 🔒 BOTÃO DISCRETO DO PAINEL NO CANTO SUPERIOR ESQUERDO */
+.btn-acesso-painel-topo {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 999;
+  background-color: rgba(18, 18, 24, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.btn-acesso-painel-topo:hover,
+.btn-acesso-painel-topo:active {
+  background-color: rgba(28, 28, 36, 0.92);
+  color: #eccc68;
+  border-color: rgba(236, 204, 104, 0.5);
+  opacity: 1;
+}
+
 /* 🎄 FUNDO 3D NATALINO CLARO E VISÍVEL EM QUALQUER TELA */
 body.modo-natal::before {
   content: "";
@@ -37,6 +66,55 @@ body.modo-natal::before {
   background-repeat: no-repeat;
   z-index: 0;
   pointer-events: none;
+}
+
+/* 🎅 PAPAI NOEL SOBREVOANDO NO TRENÓ */
+.ceu-treno-natal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 150px;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.treno-voador {
+  position: absolute;
+  top: 16px;
+  left: 100%;
+  width: 210px;
+  max-width: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+  animation: voarTreno 14s linear infinite;
+}
+
+.svg-treno-natal {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  display: block;
+}
+
+@keyframes voarTreno {
+  0% {
+    transform: translateX(0px) translateY(4px) rotate(-3deg);
+    opacity: 0.95;
+  }
+  25% {
+    transform: translateX(-35vw) translateY(-8px) rotate(2deg);
+  }
+  50% {
+    transform: translateX(-70vw) translateY(6px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(-105vw) translateY(-6px) rotate(2deg);
+  }
+  100% {
+    transform: translateX(calc(-100vw - 250px)) translateY(4px) rotate(-2deg);
+    opacity: 0.95;
+  }
 }
 
 /* ❄️ FLOCOS DE NEVE SUTIS NO FUNDO */
@@ -95,7 +173,7 @@ body.modo-natal::before {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 20px 14px;
+  padding: 38px 14px 20px 14px;
   background-color: #1a1a1e;
   min-height: 100vh;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
