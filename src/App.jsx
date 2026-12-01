@@ -17,18 +17,21 @@ import {
 // 🎄 CHAVE DO TEMA DE NATAL (Mude para false em Janeiro para voltar ao visual normal)
 const MODO_NATAL = true
 
+// 🔄 VERSÃO DA TABELA OFICIAL (Garante que os novos preços sobrescrevam a tabela antiga salva no banco)
+const VERSAO_TABELA_PRECOS = 2
+
 const SERVICOS_PADRAO = [
-  { id: 1, nome: 'Corte', preco: 40, duracao: '1h', imagem: '/corte.jpeg', promo: true },
-  { id: 2, nome: 'Luzes', preco: 60, duracao: '1h', imagem: '/luzes.jpeg' },
-  { id: 3, nome: 'Botox', preco: 70, duracao: '1h', imagem: '' },
-  { id: 4, nome: 'Nevou', preco: 70, duracao: '1h', imagem: '' }, 
+  { id: 1, nome: 'Corte', preco: 45, duracao: '1h', imagem: '/corte.jpeg', promo: true },
+  { id: 2, nome: 'Barba desenhada', preco: 35, duracao: '1h', imagem: '/barba-corte.jpeg' },
+  { id: 3, nome: 'Barba raspada', preco: 25, duracao: '1h', imagem: '' },
+  { id: 4, nome: 'Sobrancelha', preco: 15, duracao: '1h', imagem: '' },
   { id: 5, nome: 'Pezinho', preco: 15, duracao: '1h', imagem: '' },
-  { id: 6, nome: 'Hidratação', preco: 15, duracao: '1h', imagem: '' },
-  { id: 7, nome: 'Sobrancelha', preco: 15, duracao: '1h', imagem: '' },
-  { id: 8, nome: 'Progressiva', preco: 80, duracao: '1h', imagem: '' },
-  { id: 9, nome: 'Relaxamento', preco: 35, duracao: '1h', imagem: '' },
-  { id: 10, nome: 'Barba Lisa', preco: 20, duracao: '1h', imagem: '' },
-  { id: 11, nome: 'Barba Desenhada', preco: 25, duracao: '1h', imagem: '/barba-corte.jpeg' },
+  { id: 6, nome: 'Penteado', preco: 35, duracao: '1h', imagem: '' },
+  { id: 7, nome: 'Progressiva', preco: 90, duracao: '1h', imagem: '' },
+  { id: 8, nome: 'Botox', preco: 80, duracao: '1h', imagem: '' },
+  { id: 9, nome: 'Relaxamento', preco: 45, duracao: '1h', imagem: '' },
+  { id: 10, nome: 'Hidratação', preco: 35, duracao: '1h', imagem: '' },
+  { id: 11, nome: 'Luzes', preco: 75, duracao: '1h', imagem: '/luzes.jpeg' },
 ]
 
 const GALERIA_PADRAO = [
@@ -163,13 +166,20 @@ function App() {
     const cfg = configBarbeiros[b] || {}
     const cfgBrendon = configBarbeiros['Brendon'] || {}
 
+    const servicosAtuais = cfg.versaoTabela === VERSAO_TABELA_PRECOS && Array.isArray(cfg.servicos)
+      ? cfg.servicos
+      : (cfgBrendon.versaoTabela === VERSAO_TABELA_PRECOS && Array.isArray(cfgBrendon.servicos)
+          ? cfgBrendon.servicos
+          : SERVICOS_PADRAO)
+
     return {
       folgas: cfg.folgas ?? (b === 'Brendon' ? [0, 1] : []),
-      servicos: cfg.servicos ?? cfgBrendon.servicos ?? SERVICOS_PADRAO,
+      servicos: servicosAtuais,
+      versaoTabela: VERSAO_TABELA_PRECOS,
       galeria: cfg.galeria ?? cfgBrendon.galeria ?? GALERIA_PADRAO,
       horariosSemana: cfg.horariosSemana ?? HORARIOS_SEMANA_PADRAO[b] ?? HORARIOS_SEMANA_PADRAO.Brendon,
       promoAtiva: cfg.promoAtiva ?? cfgBrendon.promoAtiva ?? true,
-      precoPromoCorte: cfg.precoPromoCorte ?? cfgBrendon.precoPromoCorte ?? 35,
+      precoPromoCorte: cfg.precoPromoCorte ?? cfgBrendon.precoPromoCorte ?? 40,
       liberarMesTodo: cfg.liberarMesTodo ?? cfgBrendon.liberarMesTodo ?? false,
     }
   }
@@ -309,7 +319,7 @@ function App() {
   }
 
   async function concluirAtendimento(item) {
-    const valorDigitado = prompt(`Confirmar conclusão do corte de ${item.cliente}.\nQual foi o valor cobrado (R$)?`, item.valor || 40)
+    const valorDigitado = prompt(`Confirmar conclusão do corte de ${item.cliente}.\nQual foi o valor cobrado (R$)?`, item.valor || 45)
     if (valorDigitado !== null) {
       const valorFinal = Number(valorDigitado) || item.valor || 0
       try {
@@ -407,7 +417,8 @@ function App() {
     try {
       await setDoc(doc(db, 'config_barbeiros', barbeiroPainel), {
         ...atual,
-        ...parcial
+        ...parcial,
+        versaoTabela: VERSAO_TABELA_PRECOS
       }, { merge: true })
     } catch (error) {
       console.error(error)
@@ -470,6 +481,7 @@ function App() {
         servicos: atual.servicos,
         promoAtiva: atual.promoAtiva,
         precoPromoCorte: atual.precoPromoCorte,
+        versaoTabela: VERSAO_TABELA_PRECOS,
       }, { merge: true })
       alert(`Preços sincronizados com ${outroBarbeiro} com sucesso!`)
     } catch (error) {
@@ -656,7 +668,7 @@ function App() {
   const servicosBarbeiroPainel = configPainelAtiva.servicos
   const galeriaBarbeiroPainel = configPainelAtiva.galeria
   const horariosSemanaPainel = configPainelAtiva.horariosSemana
-  const precoCorteSugerido = servicosBarbeiroPainel.find(s => s.nome.toLowerCase() === 'corte')?.preco || 40
+  const precoCorteSugerido = servicosBarbeiroPainel.find(s => s.nome.toLowerCase() === 'corte')?.preco || 45
 
   const horariosParaSelectFixo = Array.from(new Set([
     ...obterHorariosDoDiaSemana(barbeiroPainel, Number(novoFixoDia)),
