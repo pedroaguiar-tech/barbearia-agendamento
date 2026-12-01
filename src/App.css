@@ -23,16 +23,23 @@ body {
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* 🎄 FUNDO 3D NATALINO COM PELÍCULA ESCURA PARA LEITURA */
-body.modo-natal {
-  background-image: linear-gradient(rgba(10, 10, 13, 0.72), rgba(10, 10, 13, 0.86)), url('/fundo-natal.jpg');
+/* 🎄 FUNDO 3D NATALINO CLARO E VISÍVEL EM QUALQUER TELA */
+body.modo-natal::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: linear-gradient(rgba(10, 10, 13, 0.25), rgba(10, 10, 13, 0.45)), url('/fundo-natal.jpg');
   background-size: cover;
-  background-position: center top;
-  background-attachment: fixed;
+  background-position: center 65%;
   background-repeat: no-repeat;
+  z-index: 0;
+  pointer-events: none;
 }
 
-/* ❄️ FLOCOS DE NEVE SUTIS NO FUNDO (NÃO BLOQUEIAM CLIQUES) */
+/* ❄️ FLOCOS DE NEVE SUTIS NO FUNDO */
 .flocos-neve {
   position: fixed;
   top: 0;
@@ -47,7 +54,7 @@ body.modo-natal {
 .floco {
   position: absolute;
   top: -10%;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 12px;
   user-select: none;
   animation: cairNeve linear infinite;
@@ -70,10 +77,10 @@ body.modo-natal {
     opacity: 0;
   }
   15% {
-    opacity: 0.8;
+    opacity: 0.85;
   }
   85% {
-    opacity: 0.7;
+    opacity: 0.75;
   }
   100% {
     transform: translateY(108vh) translateX(18px) rotate(360deg);
@@ -94,11 +101,13 @@ body.modo-natal {
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
 }
 
+/* 🚫 REMOVE O BLOCO PRETO E A REBARBA AMARELA NO MODO NATAL */
 body.modo-natal .container {
-  background-color: rgba(22, 22, 27, 0.88);
-  backdrop-filter: blur(6px);
-  border-left: 1px solid rgba(236, 204, 104, 0.25);
-  border-right: 1px solid rgba(236, 204, 104, 0.25);
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  box-shadow: none;
 }
 
 @media (min-width: 480px) {
@@ -110,8 +119,20 @@ body.modo-natal .container {
   }
 
   body.modo-natal .container {
-    border: 1px solid rgba(236, 204, 104, 0.32);
+    margin: 20px auto;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
   }
+}
+
+/* Sombra leve nos textos soltos para leitura nítida direto sobre a foto */
+body.modo-natal .instrucao,
+body.modo-natal .titulo-galeria,
+body.modo-natal .carrossel-legenda,
+body.modo-natal h2,
+body.modo-natal h3 {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
 }
 
 /* 💈 LOGO OFICIAL CONFIGURADO */
@@ -144,8 +165,9 @@ body.modo-natal .container {
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 20px;
-  border: 1px solid rgba(236, 204, 104, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .logo-oficial {
@@ -153,6 +175,7 @@ body.modo-natal .container {
   max-width: 220px;
   height: auto;
   border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 }
 
 .divisor-linha {
@@ -169,38 +192,52 @@ body.modo-natal .divisor-linha {
 }
 
 .instrucao {
-  color: #a0aec0;
+  color: #f7fafc;
   font-size: 0.95rem;
+  font-weight: 600;
   margin-bottom: 25px;
 }
 
 .lista-servicos {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-/* CARDS DE SERVIÇO EM ESTILO ESCURO PREMIUM */
+/* CARDS DE SERVIÇO COM VIDRO TRANSPARENTE PARA VER O FUNDO ENTRE ELES */
 .card-servico-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: #24242b;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #32323d;
   text-align: left;
   transition: transform 0.2s, border-color 0.2s;
 }
 
 body.modo-natal .card-servico-item {
-  background-color: rgba(36, 36, 43, 0.92);
-  border-color: rgba(236, 204, 104, 0.18);
+  background-color: rgba(18, 18, 23, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .card-servico-item:hover {
   transform: translateY(-2px);
   border-color: #4a4a5a;
+}
+
+/* Painéis das etapas 2, 3, 4, 6 e 7 mantêm leitura limpa sem borda amarela */
+body.modo-natal .card-secao,
+body.modo-natal .card-horarios {
+  background-color: rgba(18, 18, 23, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 18px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .servico-bloco-esquerdo {
@@ -215,14 +252,14 @@ body.modo-natal .card-servico-item {
   height: 60px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid #32323d;
+  border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .servico-img-placeholder {
   width: 60px;
   height: 60px;
-  background-color: #1a1a1e;
-  border: 1px dashed #32323d;
+  background-color: rgba(26, 26, 30, 0.75);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -240,12 +277,19 @@ body.modo-natal .card-servico-item {
   margin: 0 0 4px 0;
   color: #ffffff;
   font-size: 1rem;
-  line-height: 1.2;
+  line-height: 1.3;
+  text-shadow: none;
+}
+
+.servico-info h3 span {
+  display: inline-block;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .servico-info p {
   margin: 0;
-  color: #a0aec0;
+  color: #cbd5e0;
   font-size: 0.85rem;
 }
 
@@ -284,19 +328,6 @@ button:hover {
   opacity: 0.9;
 }
 
-.btn-barbeiro {
-  background-color: #ffffff;
-  color: #1a1a1e;
-  padding: 16px;
-  font-size: 1.05rem;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  width: 100%;
-  text-align: center;
-  font-weight: 700;
-}
-
 .lista-barbeiros {
   display: flex;
   flex-direction: column;
@@ -308,8 +339,8 @@ button:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #24242b;
-  border: 1px solid #32323d;
+  background-color: rgba(30, 30, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -328,13 +359,13 @@ button:hover {
 }
 
 .btn-instagram {
-  background-color: #1a1a1e;
-  color: #a0aec0;
+  background-color: rgba(20, 20, 24, 0.9);
+  color: #cbd5e0;
   text-decoration: none;
   padding: 18px 14px;
   font-size: 0.8rem;
   font-weight: 700;
-  border-left: 1px solid #32323d;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -352,8 +383,8 @@ button:hover {
   padding: 12px;
   font-size: 1rem;
   border-radius: 8px;
-  border: 1px solid #32323d;
-  background-color: #24242b;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: rgba(26, 26, 32, 0.9);
   color: white;
   margin-bottom: 20px;
 }
@@ -385,9 +416,9 @@ body.modo-natal .resumo-escolhas {
 }
 
 .btn-horario {
-  background-color: #24242b;
+  background-color: rgba(30, 30, 38, 0.9);
   color: #ffffff;
-  border: 1px solid #32323d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 10px 4px;
   border-radius: 8px;
   font-weight: 600;
@@ -403,7 +434,7 @@ body.modo-natal .resumo-escolhas {
 body.modo-natal .btn-horario:hover,
 body.modo-natal .btn-horario.selecionado {
   background-color: #c53030;
-  border-color: #eccc68;
+  border-color: #ffffff;
 }
 
 .btn-horario.ocupado {
@@ -421,10 +452,10 @@ body.modo-natal .btn-horario.selecionado {
   gap: 10px;
   text-align: left;
   margin: 20px 0;
-  background-color: #24242b;
+  background-color: rgba(26, 26, 32, 0.85);
   padding: 16px;
   border-radius: 10px;
-  border: 1px solid #32323d;
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .formulario-cliente input {
@@ -450,11 +481,12 @@ body.modo-natal .btn-horario.selecionado {
   border: 1px solid #2d3748;
   border-radius: 12px;
   padding: 20px;
-  background-color: #24242b;
+  background-color: rgba(20, 20, 26, 0.82);
+  backdrop-filter: blur(6px);
 }
 
 body.modo-natal .card-sucesso {
-  border-color: rgba(236, 204, 104, 0.45);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .btn-voltar {
@@ -465,7 +497,7 @@ body.modo-natal .card-sucesso {
 }
 
 .aviso-fechado {
-  background-color: #2d1212;
+  background-color: rgba(45, 18, 18, 0.9);
   border: 1px solid #9b2c2c;
   color: #feb2b2;
   padding: 16px;
@@ -519,13 +551,13 @@ body.modo-natal .titulo-galeria {
   height: 120px;
   object-fit: cover;
   border-radius: 10px;
-  border: 1px solid #32323d;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
 }
 
 .carrossel-legenda {
   font-size: 0.75rem;
-  color: #a0aec0;
+  color: #ffffff;
   text-align: center;
   font-weight: 600;
 }
@@ -538,9 +570,9 @@ body.modo-natal .titulo-galeria {
 }
 
 body.modo-natal .card-servico-item.item-selecionado {
-  border-color: #eccc68;
-  background-color: rgba(58, 28, 30, 0.92);
-  box-shadow: 0 0 12px rgba(236, 204, 104, 0.25);
+  border-color: #48bb78;
+  background-color: rgba(24, 52, 34, 0.85);
+  box-shadow: 0 0 12px rgba(72, 187, 120, 0.3);
 }
 
 .btn-adicionar-item {
@@ -578,8 +610,8 @@ body.modo-natal .btn-adicionar-item {
 }
 
 body.modo-natal .barra-carrinho-fixa {
-  border-top-color: #eccc68;
-  background-color: #1f1719;
+  border-top-color: #c53030;
+  background-color: rgba(20, 20, 25, 0.96);
 }
 
 .info-carrinho {
